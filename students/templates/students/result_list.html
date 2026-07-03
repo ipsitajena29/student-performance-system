@@ -1,0 +1,84 @@
+{% extends 'students/base.html' %}
+{% block title %}Results – EduAnalytics{% endblock %}
+{% block page_title %}Exam Results{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Exam Results</h4>
+    <p class="text-muted small mb-0">{{ results.count }} result(s) found</p>
+  </div>
+  <a href="{% url 'add_result' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Result</a>
+</div>
+
+<!-- Filters -->
+<div class="chart-card mb-4">
+  <div class="chart-card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Class</label>
+        <select name="class_name" class="form-select">
+          <option value="">All Classes</option>
+          {% for cls in classes %}<option value="{{ cls }}" {% if cls == class_name %}selected{% endif %}>{{ cls }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Exam Type</label>
+        <select name="exam_type" class="form-select">
+          <option value="">All Types</option>
+          {% for val, label in exam_types %}<option value="{{ val }}" {% if val == exam_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Subject</label>
+        <select name="subject" class="form-select">
+          <option value="">All Subjects</option>
+          {% for subj in subjects %}<option value="{{ subj.pk }}" {% if subj.pk|stringformat:"s" == subject_id %}selected{% endif %}>{{ subj.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
+        <a href="{% url 'result_list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="chart-card">
+  <div class="chart-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Student</th><th>Class</th><th>Subject</th><th>Exam</th><th>Score</th><th>%</th><th>Grade</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td><a href="{% url 'student_detail' r.student.pk %}" class="fw-medium text-decoration-none">{{ r.student.full_name }}</a></td>
+            <td>{{ r.student.class_name }}</td>
+            <td>{{ r.subject.name }}</td>
+            <td><span class="badge bg-secondary">{{ r.exam_type }}</span></td>
+            <td>{{ r.marks_obtained }}/{{ r.max_marks }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-1">
+                <div class="progress" style="height:5px;min-width:60px;flex:1;">
+                  <div class="progress-bar {% if r.percentage >= 75 %}bg-success{% elif r.percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width:{{ r.percentage }}%"></div>
+                </div>
+                <span class="small">{{ r.percentage }}%</span>
+              </div>
+            </td>
+            <td><span class="grade-badge grade-{{ r.grade }}">{{ r.grade }}</span></td>
+            <td class="text-muted small">{{ r.exam_date|date:"d M Y" }}</td>
+            <td>
+              <a href="{% url 'delete_result' r.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center text-muted py-5">
+            <i class="bi bi-clipboard2-x display-4 d-block mb-2"></i>No results found.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

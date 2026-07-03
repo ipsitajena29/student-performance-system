@@ -1,0 +1,124 @@
+{% extends 'students/base.html' %}
+{% block title %}Analysis – EduAnalytics{% endblock %}
+{% block page_title %}Performance Analysis{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Subject-wise Average</h5></div>
+      <div class="chart-card-body"><canvas id="subjectAvgChart" height="300"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-building me-2 text-purple"></i>Class Performance</h5></div>
+      <div class="chart-card-body"><canvas id="classChart" height="300"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-pie-chart-fill me-2 text-success"></i>Grade Distribution</h5></div>
+      <div class="chart-card-body"><canvas id="gradeDistChart" height="300"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-graph-up me-2 text-info"></i>Exam Trend</h5></div>
+      <div class="chart-card-body"><canvas id="examTrendChart" height="300"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Stats Table -->
+<div class="chart-card mb-4">
+  <div class="chart-card-header"><h5><i class="bi bi-table me-2 text-warning"></i>Subject Statistics</h5></div>
+  <div class="chart-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Subject</th><th>Avg %</th><th>Highest %</th><th>Lowest %</th><th>Pass Rate</th><th>Performance</th></tr></thead>
+        <tbody>
+          {% for s in subject_stats %}
+          <tr>
+            <td class="fw-semibold">{{ s.subject }}</td>
+            <td><span class="fw-bold {% if s.avg >= 75 %}text-success{% elif s.avg >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ s.avg }}%</span></td>
+            <td class="text-success">{{ s.max }}%</td>
+            <td class="text-danger">{{ s.min }}%</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;">
+                  <div class="progress-bar {% if s.pass_pct >= 75 %}bg-success{% elif s.pass_pct >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width:{{ s.pass_pct }}%"></div>
+                </div>
+                <span class="small">{{ s.pass_pct }}%</span>
+              </div>
+            </td>
+            <td>
+              {% if s.avg >= 75 %}<span class="badge bg-success">Excellent</span>
+              {% elif s.avg >= 60 %}<span class="badge bg-info">Good</span>
+              {% elif s.avg >= 50 %}<span class="badge bg-warning">Average</span>
+              {% else %}<span class="badge bg-danger">Needs Attention</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No data available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Class Stats Table -->
+<div class="chart-card">
+  <div class="chart-card-header"><h5><i class="bi bi-building-fill me-2 text-purple"></i>Class Statistics</h5></div>
+  <div class="chart-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Class</th><th>Students</th><th>Class Average</th><th>Performance</th></tr></thead>
+        <tbody>
+          {% for c in class_stats %}
+          <tr>
+            <td class="fw-bold">{{ c.class }}</td>
+            <td>{{ c.count }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:8px;">
+                  <div class="progress-bar bg-primary" style="width:{{ c.avg }}%"></div>
+                </div>
+                <span class="fw-semibold">{{ c.avg }}%</span>
+              </div>
+            </td>
+            <td>
+              {% if c.avg >= 75 %}<span class="badge bg-success">Excellent</span>
+              {% elif c.avg >= 60 %}<span class="badge bg-info">Good</span>
+              {% elif c.avg >= 50 %}<span class="badge bg-warning">Average</span>
+              {% else %}<span class="badge bg-danger">Needs Improvement</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No class data available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const API = {
+  gradeDistUrl:        "{% url 'api_grade_dist' %}",
+  subjectAvgUrl:       "{% url 'api_subject_avg' %}",
+  classPerformanceUrl: "{% url 'api_class_performance' %}",
+  examTrendUrl:        "{% url 'api_exam_trend' %}",
+};
+</script>
+<script>
+{% load static %}
+</script>
+<script src="{% load static %}{% static 'js/charts.js' %}"></script>
+{% endblock %}

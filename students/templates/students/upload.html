@@ -1,0 +1,68 @@
+{% extends 'students/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Upload Data – EduAnalytics{% endblock %}
+{% block page_title %}Upload Data{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h5><i class="bi bi-cloud-upload-fill me-2 text-primary"></i>Upload CSV / Excel</h5>
+      </div>
+      <div class="chart-card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <button type="submit" class="btn btn-primary w-100 mt-3">
+            <i class="bi bi-upload me-2"></i>Upload & Import
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="chart-card mb-4">
+      <div class="chart-card-header"><h5><i class="bi bi-file-earmark-text me-2 text-success"></i>Sample: Students CSV</h5></div>
+      <div class="chart-card-body">
+        <pre class="bg-light p-3 rounded small" style="overflow-x:auto;">{{ sample_students_csv }}</pre>
+        <p class="text-muted small mt-2 mb-0">Required columns: student_id, first_name, last_name, email, gender, class_name</p>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-file-earmark-bar-graph me-2 text-warning"></i>Sample: Results CSV</h5></div>
+      <div class="chart-card-body">
+        <pre class="bg-light p-3 rounded small" style="overflow-x:auto;">{{ sample_results_csv }}</pre>
+        <p class="text-muted small mt-2 mb-0">student_id and subject_code must already exist in the system.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="chart-card mt-4">
+  <div class="chart-card-header"><h5><i class="bi bi-info-circle-fill me-2 text-info"></i>Import Guide</h5></div>
+  <div class="chart-card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="p-3 bg-light rounded">
+          <h6 class="fw-bold"><i class="bi bi-1-circle-fill text-primary me-2"></i>Students CSV</h6>
+          <p class="small text-muted mb-0">Columns: student_id, first_name, last_name, email, gender, class_name, section (optional), roll_number (optional)</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 bg-light rounded">
+          <h6 class="fw-bold"><i class="bi bi-2-circle-fill text-success me-2"></i>Subjects CSV</h6>
+          <p class="small text-muted mb-0">Columns: code, name, class_name, max_marks, teacher (optional)</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 bg-light rounded">
+          <h6 class="fw-bold"><i class="bi bi-3-circle-fill text-warning me-2"></i>Results CSV</h6>
+          <p class="small text-muted mb-0">Columns: student_id, subject_code, exam_type, exam_date (YYYY-MM-DD), marks_obtained, max_marks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

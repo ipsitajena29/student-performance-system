@@ -1,0 +1,47 @@
+{% extends 'students/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Subjects – EduAnalytics{% endblock %}
+{% block page_title %}Subjects{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-book-fill me-2 text-primary"></i>All Subjects</h5></div>
+      <div class="chart-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Code</th><th>Name</th><th>Class</th><th>Max Marks</th><th>Teacher</th><th>Results</th><th></th></tr></thead>
+            <tbody>
+              {% for subj in subjects %}
+              <tr>
+                <td class="fw-bold text-primary">{{ subj.code }}</td>
+                <td class="fw-medium">{{ subj.name }}</td>
+                <td>{{ subj.class_name }}</td>
+                <td>{{ subj.max_marks }}</td>
+                <td class="text-muted">{{ subj.teacher|default:"–" }}</td>
+                <td><span class="badge bg-light text-dark">{{ subj.results.count }}</span></td>
+                <td><a href="{% url 'delete_subject' subj.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No subjects yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="chart-card">
+      <div class="chart-card-header"><h5><i class="bi bi-plus-circle-fill me-2 text-success"></i>Add Subject</h5></div>
+      <div class="chart-card-body">
+        <form method="post">{% csrf_token %}{{ form|crispy }}
+          <button type="submit" class="btn btn-success w-100 mt-2"><i class="bi bi-check-lg me-1"></i>Add Subject</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends 'students/base.html' %}
+{% block title %}Dashboard – EduAnalytics{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-blue">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-purple">
+      <div class="stat-icon"><i class="bi bi-book-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_subjects }}</div>
+        <div class="stat-label">Subjects</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-green">
+      <div class="stat-icon"><i class="bi bi-clipboard2-check-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_results }}</div>
+        <div class="stat-label">Exam Results</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-card-orange">
+      <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ avg_score }}%</div>
+        <div class="stat-label">Average Score</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h5><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Subject-wise Average Scores</h5>
+      </div>
+      <div class="chart-card-body">
+        <canvas id="subjectAvgChart" height="280"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h5><i class="bi bi-pie-chart-fill me-2 text-success"></i>Grade Distribution</h5>
+      </div>
+      <div class="chart-card-body">
+        <canvas id="gradeDistChart" height="280"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h5><i class="bi bi-trophy-fill me-2 text-warning"></i>Top 10 Students</h5>
+      </div>
+      <div class="chart-card-body">
+        <canvas id="topStudentsChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h5><i class="bi bi-arrow-up-right me-2 text-info"></i>Exam Trend (Avg %)</h5>
+      </div>
+      <div class="chart-card-body">
+        <canvas id="examTrendChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Row -->
+<div class="row g-4">
+  <!-- Pass/Fail -->
+  <div class="col-lg-4">
+    <div class="chart-card h-100">
+      <div class="chart-card-header">
+        <h5><i class="bi bi-check2-circle me-2 text-success"></i>Pass / Fail</h5>
+      </div>
+      <div class="chart-card-body d-flex flex-column align-items-center justify-content-center">
+        <canvas id="passFailChart" width="220" height="220"></canvas>
+        <div class="d-flex gap-4 mt-3">
+          <div class="text-center">
+            <div class="fs-3 fw-bold text-success">{{ pass_count }}</div>
+            <div class="text-muted small">Pass</div>
+          </div>
+          <div class="text-center">
+            <div class="fs-3 fw-bold text-danger">{{ fail_count }}</div>
+            <div class="text-muted small">Fail</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Students Table -->
+  <div class="col-lg-8">
+    <div class="chart-card h-100">
+      <div class="chart-card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-star-fill me-2 text-warning"></i>Top Students</h5>
+        <a href="{% url 'student_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="chart-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Student</th><th>Class</th><th>Avg Score</th><th>Grade</th></tr></thead>
+            <tbody>
+              {% for s in top_students %}
+              <tr>
+                <td><span class="rank-badge rank-{{ forloop.counter }}">{{ forloop.counter }}</span></td>
+                <td><a href="{% url 'student_detail' s.pk %}" class="fw-medium text-decoration-none">{{ s.full_name }}</a></td>
+                <td>{{ s.class_name }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;">
+                      <div class="progress-bar bg-primary" style="width:{{ s.average_score }}%"></div>
+                    </div>
+                    <span class="small fw-semibold">{{ s.average_score }}%</span>
+                  </div>
+                </td>
+                <td><span class="grade-badge grade-{{ s.overall_grade }}">{{ s.overall_grade }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No data yet. Add students and results.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Results -->
+<div class="chart-card mt-4">
+  <div class="chart-card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-secondary"></i>Recent Results</h5>
+    <a href="{% url 'result_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="chart-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Student</th><th>Subject</th><th>Exam</th><th>Score</th><th>Grade</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for r in recent_results %}
+          <tr>
+            <td><a href="{% url 'student_detail' r.student.pk %}" class="text-decoration-none">{{ r.student.full_name }}</a></td>
+            <td>{{ r.subject.name }}</td>
+            <td>{{ r.exam_type }}</td>
+            <td>{{ r.marks_obtained }}/{{ r.max_marks }}</td>
+            <td><span class="grade-badge grade-{{ r.grade }}">{{ r.grade }}</span></td>
+            <td>{{ r.exam_date|date:"d M Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No results yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const API = {
+  gradeDistUrl:       "{% url 'api_grade_dist' %}",
+  subjectAvgUrl:      "{% url 'api_subject_avg' %}",
+  classPerformanceUrl:"{% url 'api_class_performance' %}",
+  topStudentsUrl:     "{% url 'api_top_students' %}",
+  examTrendUrl:       "{% url 'api_exam_trend' %}",
+  passCount:          {{ pass_count }},
+  failCount:          {{ fail_count }},
+};
+</script>
+<script src="{% load static %}{% static 'js/charts.js' %}"></script>
+{% endblock %}

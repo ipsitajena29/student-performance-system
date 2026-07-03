@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Student Performance Analysis{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-icon"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="logo-text">
+      <span class="logo-title">EduAnalytics</span>
+      <span class="logo-sub">Performance System</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">MAIN</div>
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+    </a>
+    <a href="{% url 'student_list' %}" class="nav-link {% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-people-fill"></i><span>Students</span>
+    </a>
+    <a href="{% url 'subject_list' %}" class="nav-link {% if 'subject' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-book-fill"></i><span>Subjects</span>
+    </a>
+    <a href="{% url 'result_list' %}" class="nav-link {% if 'result' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-clipboard2-data-fill"></i><span>Results</span>
+    </a>
+
+    <div class="nav-section-label mt-3">ANALYTICS</div>
+    <a href="{% url 'analysis' %}" class="nav-link {% if request.resolver_match.url_name == 'analysis' %}active{% endif %}">
+      <i class="bi bi-bar-chart-fill"></i><span>Analysis</span>
+    </a>
+    <a href="{% url 'class_analysis' %}" class="nav-link {% if request.resolver_match.url_name == 'class_analysis' %}active{% endif %}">
+      <i class="bi bi-graph-up-arrow"></i><span>Class Rankings</span>
+    </a>
+    <a href="{% url 'upload_data' %}" class="nav-link {% if request.resolver_match.url_name == 'upload_data' %}active{% endif %}">
+      <i class="bi bi-cloud-upload-fill"></i><span>Upload Data</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="nav-link text-danger">
+      <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+  <!-- Topbar -->
+  <div class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+    <div class="topbar-right">
+      <span class="badge bg-primary rounded-pill me-2">
+        <i class="bi bi-person-fill me-1"></i>{{ request.user.username }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="px-4 pt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Page Content -->
+  <div class="content-area">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% load static %}
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% extends 'students/base.html' %}
+{% block title %}Students – EduAnalytics{% endblock %}
+{% block page_title %}Students{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">All Students</h4>
+    <p class="text-muted small mb-0">{{ students.count }} student(s) found</p>
+  </div>
+  <a href="{% url 'add_student' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Add Student
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="chart-card mb-4">
+  <div class="chart-card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Search</label>
+        <input type="text" name="q" class="form-control" placeholder="Name, ID, or email…" value="{{ query }}" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Class</label>
+        <select name="class_name" class="form-select">
+          <option value="">All Classes</option>
+          {% for cls in classes %}<option value="{{ cls }}" {% if cls == class_name %}selected{% endif %}>{{ cls }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Gender</label>
+        <select name="gender" class="form-select">
+          <option value="">All</option>
+          <option value="Male" {% if gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Other" {% if gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search"></i></button>
+        <a href="{% url 'student_list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="chart-card">
+  <div class="chart-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Class</th><th>Gender</th><th>Email</th><th>Avg Score</th><th>Grade</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td class="fw-semibold text-primary">{{ s.student_id }}</td>
+            <td>
+              <a href="{% url 'student_detail' s.pk %}" class="text-decoration-none fw-medium">
+                {% if s.photo %}<img src="{{ s.photo.url }}" class="rounded-circle me-2" width="30" height="30" style="object-fit:cover;" />{% endif %}
+                {{ s.full_name }}
+              </a>
+            </td>
+            <td>{{ s.class_name }}{% if s.section %} – {{ s.section }}{% endif %}</td>
+            <td>
+              {% if s.gender == 'Male' %}<span class="badge bg-info">Male</span>
+              {% elif s.gender == 'Female' %}<span class="badge bg-pink">Female</span>
+              {% else %}<span class="badge bg-secondary">Other</span>{% endif %}
+            </td>
+            <td class="text-muted small">{{ s.email }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;">
+                  <div class="progress-bar bg-primary" style="width:{{ s.average_score }}%"></div>
+                </div>
+                <span class="small fw-semibold">{{ s.average_score }}%</span>
+              </div>
+            </td>
+            <td><span class="grade-badge grade-{{ s.overall_grade }}">{{ s.overall_grade }}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'student_detail' s.pk %}" class="btn btn-sm btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                <a href="{% url 'edit_student' s.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'delete_student' s.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-people display-4 d-block mb-2"></i>
+              No students found. <a href="{% url 'add_student' %}">Add one</a> or <a href="{% url 'upload_data' %}">upload CSV</a>.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
